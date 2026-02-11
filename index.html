@@ -1,0 +1,693 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>💘 For Manya</title>
+  <style>
+    :root{
+      --pink1:#ff2f92;
+      --pink2:#ff86c6;
+      --pink3:#ffd0e8;
+
+      --bgA:#2b001a;
+      --bgB:#120014;
+
+      --card: rgba(255,255,255,.16);
+      --border: rgba(255,208,232,.28);
+      --shadow: 0 30px 90px rgba(0,0,0,.38);
+
+      --text:#fff7fb;
+      --accent:#ff2f92;
+    }
+
+    *{ box-sizing:border-box; }
+
+    body{
+      margin:0;
+      height:100vh;
+      overflow:hidden;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 20%, rgba(255, 47, 146, .68), transparent 45%),
+        radial-gradient(circle at 80% 70%, rgba(255, 134, 198, .58), transparent 50%),
+        radial-gradient(circle at 40% 95%, rgba(255, 208, 232, .50), transparent 55%),
+        linear-gradient(135deg, var(--bgA), var(--bgB) 55%, #210015);
+    }
+
+    /* Confetti canvas */
+    #confettiCanvas{
+      position:fixed;
+      inset:0;
+      width:100%;
+      height:100%;
+      pointer-events:none;
+      z-index: 50;
+    }
+
+    /* ---------- INTRO (cinematic vibe) ---------- */
+    .intro{
+      position:fixed;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(255, 47, 146, .22), transparent 55%),
+        radial-gradient(circle at 50% 50%, #15000f, #060006 70%);
+      z-index: 10;
+    }
+    .intro.fade{ animation: fadeOut 700ms ease forwards; }
+    @keyframes fadeOut{ to{ opacity:0; visibility:hidden; } }
+
+    .logoWrap{
+      position:relative;
+      width:min(760px, 92vw);
+      height:300px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      transform: translateY(-10px);
+    }
+
+    .pulse{
+      position:absolute;
+      inset:-40%;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(255,47,146,.30), transparent 55%);
+      opacity:0;
+      animation: pulse 1100ms ease forwards;
+      animation-delay: 520ms;
+      pointer-events:none;
+    }
+    @keyframes pulse{
+      0%{ opacity:0; transform: scale(.85); }
+      35%{ opacity:1; transform: scale(1); }
+      100%{ opacity:0; transform: scale(1.25); }
+    }
+
+    .bar{
+      position:absolute;
+      top: 18px;
+      bottom: 18px;
+      width: 12px;
+      background: linear-gradient(180deg, transparent, rgba(255,47,146,.95), transparent);
+      opacity: 0;
+      transform: translateX(-120%);
+      animation: sweep 1200ms ease forwards;
+      filter: blur(0.2px);
+    }
+    .bar:nth-child(2){ left: 18%; animation-delay: 120ms; }
+    .bar:nth-child(3){ left: 34%; animation-delay: 220ms; }
+    .bar:nth-child(4){ left: 50%; animation-delay: 320ms; }
+    .bar:nth-child(5){ left: 66%; animation-delay: 420ms; }
+    .bar:nth-child(6){ left: 82%; animation-delay: 520ms; }
+
+    @keyframes sweep{
+      0%{ opacity:0; transform: translateX(-160%); }
+      20%{ opacity:.95; }
+      100%{ opacity:.18; transform: translateX(260%); }
+    }
+
+    .logo{
+      font-weight: 900;
+      letter-spacing: .45em;
+      text-indent: .45em;
+      font-size: clamp(26px, 5vw, 44px);
+      opacity: 0;
+      transform: scale(0.98);
+      animation: logoIn 900ms ease forwards;
+      text-transform: uppercase;
+      text-shadow: 0 0 28px rgba(255, 47, 146, .35);
+    }
+    @keyframes logoIn{ to{ opacity:1; transform: scale(1); } }
+
+    .sub{
+      position:absolute;
+      bottom: 14px;
+      width:100%;
+      text-align:center;
+      opacity:0;
+      font-size: 13px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.78);
+      animation: subIn 700ms ease forwards;
+      animation-delay: 650ms;
+    }
+    @keyframes subIn{ to{ opacity:1; } }
+
+    .hello{
+      position:absolute;
+      top: 10px;
+      width:100%;
+      text-align:center;
+      font-weight: 900;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      font-size: clamp(14px, 2.6vw, 18px);
+      color: rgba(255,255,255,.92);
+      opacity:0;
+      transform: translateY(-6px);
+      animation: helloIn 650ms ease forwards;
+      animation-delay: 260ms;
+      text-shadow: 0 0 20px rgba(255, 47, 146, .25);
+    }
+    @keyframes helloIn{ to{ opacity:1; transform: translateY(0); } }
+
+    /* ---------- MAIN ---------- */
+    .main{
+      position:relative;
+      height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding: 24px;
+      opacity:0;
+      transform: translateY(8px);
+      transition: opacity 700ms ease, transform 700ms ease;
+      z-index: 2;
+    }
+    .main.show{ opacity:1; transform: translateY(0); }
+
+    .card{
+      width:min(700px, 100%);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      padding: 34px 26px 28px;
+      text-align:center;
+      backdrop-filter: blur(12px);
+      position:relative;
+    }
+
+    .tag{
+      display:inline-block;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing:.22em;
+      text-transform: uppercase;
+      background: rgba(255, 47, 146, .18);
+      border: 1px solid rgba(255, 47, 146, .45);
+      color: rgba(255,255,255,.9);
+      margin-bottom: 14px;
+    }
+
+    h1{
+      margin: 0 0 10px;
+      font-size: clamp(30px, 4.6vw, 48px);
+      line-height:1.08;
+      text-shadow: 0 0 26px rgba(255, 47, 146, .25);
+    }
+
+    p{
+      margin: 0 0 16px;
+      color: rgba(255,255,255,.88);
+      line-height:1.5;
+      font-size: 16px;
+    }
+
+    .name{
+      color:#fff;
+      text-shadow: 0 0 26px rgba(255, 47, 146, .35);
+      border-bottom: 2px solid rgba(255, 47, 146, .75);
+      padding-bottom: 2px;
+    }
+
+    /* Photo */
+    .photoWrap{
+      margin: 14px auto 18px;
+      width: min(360px, 88%);
+      border-radius: 22px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 22px 55px rgba(0,0,0,.45);
+      border: 2px solid rgba(255, 47, 146, .35);
+      background: rgba(0,0,0,.18);
+    }
+    .photoWrap img{
+      width: 100%;
+      display:block;
+      transform: scale(1.01);
+      transition: transform .7s ease;
+    }
+    .photoWrap:hover img{
+      transform: scale(1.06);
+    }
+
+    .buttons{
+      position:relative;
+      display:flex;
+      gap:12px;
+      justify-content:center;
+      flex-wrap:wrap;
+      min-height:64px;
+      margin-top: 12px;
+    }
+
+    button{
+      border:0;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-weight: 900;
+      font-size: 16px;
+      cursor:pointer;
+      transition: transform .15s ease, box-shadow .15s ease, background .2s ease;
+      box-shadow: 0 14px 28px rgba(0,0,0,.35);
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #yesBtn{
+      background: linear-gradient(90deg, #ff2f92, #ff6db8);
+      color:white;
+    }
+    #yesBtn:hover{ transform: translateY(-2px) scale(1.02); }
+
+    #noBtn{
+      background: rgba(255,255,255,.16);
+      color: rgba(255,255,255,.9);
+      position:absolute;
+      left: 56%;
+      top: 0;
+      border: 1px solid rgba(255,255,255,.18);
+    }
+
+    .result{
+      display:none;
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(255, 47, 146, .14);
+      border: 1px solid rgba(255, 47, 146, .45);
+    }
+    .result h2{
+      margin: 0 0 8px;
+      font-size: 22px;
+      letter-spacing:.02em;
+    }
+    .big{ font-size: 48px; margin-top: 10px; }
+
+    /* Floating hearts */
+    .heart{
+      position:fixed;
+      bottom:-40px;
+      font-size: 22px;
+      opacity:.92;
+      animation: floatUp linear forwards;
+      pointer-events:none;
+      filter: drop-shadow(0 10px 18px rgba(0,0,0,.35));
+      z-index: 1;
+    }
+    @keyframes floatUp{
+      to{
+        transform: translateY(-120vh) translateX(var(--drift, 0px)) rotate(18deg);
+        opacity:0;
+      }
+    }
+
+    /* Sparkle dots */
+    .twinkle{
+      position:fixed;
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 208, 232, .95);
+      box-shadow: 0 0 18px rgba(255, 47, 146, .55);
+      opacity: 0.0;
+      animation: tw 2.6s ease-in-out infinite;
+      pointer-events:none;
+      z-index: 0;
+    }
+    @keyframes tw{
+      0%,100%{ opacity:0.06; transform: scale(0.85); }
+      50%{ opacity:0.60; transform: scale(1.15); }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Intro -->
+  <div class="intro" id="intro">
+    <div class="logoWrap">
+      <div class="pulse"></div>
+      <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+      <div class="hello">HELLO GABBAR</div>
+      <div class="logo">PREMIERE</div>
+      <div class="sub">A very important moment</div>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main" id="main">
+    <div class="card">
+      <div class="tag">Romance Mode</div>
+
+      <h1>WILL YOU ANSWER ME! 💗</h1>
+      <p>
+        Will you be my Valentine, <span class="name">Manya</span>?
+      </p>
+
+      <!-- Photo: keep this file in the same folder as index.html -->
+      <div class="photoWrap">
+        <img src="Sholay-hema-malini-dharmender-1600.avif" alt="Special Moment" />
+      </div>
+
+      <div class="buttons" id="btnArea">
+        <button id="yesBtn">Yes 💖</button>
+        <button id="noBtn" aria-label="No">No</button>
+      </div>
+
+      <div class="result" id="result">
+        <h2>YESSSS 😭💞</h2>
+        <div>Good job, you answered correctly 😌💖</div>
+        <div class="big">🌸🌹🍫✨</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  /* ---------------------------
+     CARTOON "BOINK" (Web Audio)
+     (Plays on intro + Yes click)
+  ----------------------------*/
+  function playBoink() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+
+      // quick pitch drop
+      const osc = ctx.createOscillator();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(150, now + 0.09);
+
+      // pop envelope
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.45, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+
+      // tiny click/noise impact
+      const noiseBuf = ctx.createBuffer(1, 4410, 44100);
+      const data = noiseBuf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+      const noise = ctx.createBufferSource();
+      noise.buffer = noiseBuf;
+
+      const nGain = ctx.createGain();
+      nGain.gain.setValueAtTime(0.0001, now);
+      nGain.gain.exponentialRampToValueAtTime(0.18, now + 0.003);
+      nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.03);
+
+      // soften it
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(1800, now);
+
+      osc.connect(gain);
+      noise.connect(nGain);
+      gain.connect(filter);
+      nGain.connect(filter);
+      filter.connect(ctx.destination);
+
+      osc.start(now);
+      noise.start(now);
+      osc.stop(now + 0.14);
+      noise.stop(now + 0.05);
+
+      setTimeout(() => ctx.close(), 300);
+    } catch (e) {
+      // blocked? ignore
+    }
+  }
+
+  /* ---------------------------
+     CINEMATIC INTRO SOUND (original)
+  ----------------------------*/
+  function playCinematicSound() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+
+      const boom = ctx.createOscillator();
+      const boomGain = ctx.createGain();
+      boom.type = "sine";
+      boom.frequency.setValueAtTime(92, now);
+      boom.frequency.exponentialRampToValueAtTime(44, now + 0.22);
+      boomGain.gain.setValueAtTime(0.0001, now);
+      boomGain.gain.exponentialRampToValueAtTime(0.55, now + 0.02);
+      boomGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+
+      const sh = ctx.createOscillator();
+      const shGain = ctx.createGain();
+      sh.type = "triangle";
+      sh.frequency.setValueAtTime(760, now + 0.06);
+      sh.frequency.exponentialRampToValueAtTime(1120, now + 0.22);
+      shGain.gain.setValueAtTime(0.0001, now);
+      shGain.gain.exponentialRampToValueAtTime(0.12, now + 0.10);
+      shGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+
+      const ws = ctx.createWaveShaper();
+      const curve = new Float32Array(44100);
+      for (let i = 0; i < curve.length; i++) {
+        const x = (i * 2) / curve.length - 1;
+        curve[i] = Math.tanh(2.2 * x);
+      }
+      ws.curve = curve;
+      ws.oversample = "4x";
+
+      const delay = ctx.createDelay();
+      delay.delayTime.value = 0.08;
+      const fb = ctx.createGain();
+      fb.gain.value = 0.25;
+
+      const mix = ctx.createGain();
+      mix.gain.value = 0.9;
+
+      boom.connect(boomGain);
+      sh.connect(shGain);
+      boomGain.connect(ws);
+      shGain.connect(ws);
+
+      ws.connect(mix);
+      mix.connect(ctx.destination);
+
+      ws.connect(delay);
+      delay.connect(fb);
+      fb.connect(delay);
+      delay.connect(mix);
+
+      boom.start(now);
+      sh.start(now);
+      boom.stop(now + 0.5);
+      sh.stop(now + 0.6);
+
+      setTimeout(() => ctx.close(), 900);
+    } catch (e) {}
+  }
+
+  // iPhone-friendly: try sound on first user gesture
+  let soundUnlocked = false;
+  function unlockSoundOnce() {
+    if (soundUnlocked) return;
+    soundUnlocked = true;
+    // tiny silent-ish call to unlock audio pipeline
+    playBoink();
+    window.removeEventListener("pointerdown", unlockSoundOnce);
+  }
+  window.addEventListener("pointerdown", unlockSoundOnce);
+
+  /* ---------------------------
+     INTRO TIMING
+  ----------------------------*/
+  const intro = document.getElementById("intro");
+  const main = document.getElementById("main");
+
+  // Intro moment: cinematic + boink (may be blocked until a tap on iPhone)
+  setTimeout(() => { playCinematicSound(); playBoink(); }, 520);
+
+  setTimeout(() => {
+    intro.classList.add("fade");
+    main.classList.add("show");
+  }, 1850);
+
+  /* ---------------------------
+     FLOATING HEARTS + TWINKLES
+  ----------------------------*/
+  function spawnHeart() {
+    const heart = document.createElement("div");
+    heart.className = "heart";
+    const hearts = ["💗","💖","💘","💕","💞","💝","❤️","🌸"];
+    heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+    heart.style.left = (Math.random() * 100) + "vw";
+    heart.style.fontSize = (18 + Math.random() * 30) + "px";
+    heart.style.setProperty("--drift", (Math.random() * 220 - 110) + "px");
+    heart.style.animationDuration = (2.8 + Math.random() * 2.8) + "s";
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 6500);
+  }
+
+  // Twinkles
+  for (let i = 0; i < 22; i++) {
+    const t = document.createElement("div");
+    t.className = "twinkle";
+    t.style.left = (Math.random() * 100) + "vw";
+    t.style.top = (Math.random() * 100) + "vh";
+    t.style.animationDelay = (Math.random() * 2.5) + "s";
+    t.style.transform = `scale(${0.8 + Math.random() * 1.2})`;
+    document.body.appendChild(t);
+  }
+
+  // Ambient hearts
+  setInterval(() => {
+    if (main.classList.contains("show") && Math.random() < 0.72) spawnHeart();
+  }, 420);
+
+  /* ---------------------------
+     NO BUTTON: IMPOSSIBLE TO CLICK
+  ----------------------------*/
+  const noBtn = document.getElementById("noBtn");
+  const btnArea = document.getElementById("btnArea");
+
+  function moveNoButton() {
+    const areaRect = btnArea.getBoundingClientRect();
+    const btnRect = noBtn.getBoundingClientRect();
+
+    const maxX = Math.max(0, areaRect.width - btnRect.width);
+    const maxY = Math.max(0, areaRect.height - btnRect.height);
+
+    noBtn.style.left = (Math.random() * maxX) + "px";
+    noBtn.style.top  = (Math.random() * maxY) + "px";
+  }
+
+  ["mouseenter","mousemove","touchstart","pointerdown","click"].forEach(evt => {
+    noBtn.addEventListener(evt, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      moveNoButton();
+      spawnHeart();
+      return false;
+    }, { passive:false });
+  });
+
+  window.addEventListener("load", moveNoButton);
+  window.addEventListener("resize", moveNoButton);
+
+  /* ---------------------------
+     CONFETTI (CANVAS)
+  ----------------------------*/
+  const canvas = document.getElementById("confettiCanvas");
+  const ctx = canvas.getContext("2d");
+  let confetti = [];
+  let animating = false;
+
+  function resizeCanvas(){
+    canvas.width = Math.floor(window.innerWidth * devicePixelRatio);
+    canvas.height = Math.floor(window.innerHeight * devicePixelRatio);
+    canvas.style.width = window.innerWidth + "px";
+    canvas.style.height = window.innerHeight + "px";
+    ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  }
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+
+  function rand(min, max){ return Math.random() * (max - min) + min; }
+
+  function burstConfetti(x, y, count = 240){
+    const colors = ["#ff2f92", "#ff86c6", "#ffd0e8", "#ffffff", "#ff3f9b"];
+    for (let i = 0; i < count; i++){
+      confetti.push({
+        x, y,
+        vx: rand(-6.5, 6.5),
+        vy: rand(-10.5, -3.5),
+        g: rand(0.18, 0.30),
+        size: rand(4, 8),
+        rot: rand(0, Math.PI * 2),
+        vr: rand(-0.25, 0.25),
+        life: rand(60, 110),
+        color: colors[Math.floor(Math.random() * colors.length)],
+        shape: Math.random() < 0.25 ? "circle" : "rect"
+      });
+    }
+    if (!animating){
+      animating = true;
+      requestAnimationFrame(stepConfetti);
+    }
+  }
+
+  function stepConfetti(){
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+    confetti = confetti.filter(p => p.life > 0);
+    for (const p of confetti){
+      p.life -= 1;
+      p.vy += p.g;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vr;
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.globalAlpha = Math.max(0, Math.min(1, p.life / 100));
+      ctx.fillStyle = p.color;
+
+      if (p.shape === "circle"){
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size * 0.55, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size * 0.8);
+      }
+      ctx.restore();
+    }
+
+    if (confetti.length > 0){
+      requestAnimationFrame(stepConfetti);
+    } else {
+      animating = false;
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    }
+  }
+
+  /* ---------------------------
+     YES CLICK: BOINK + CONFETTI + HEART BURST
+  ----------------------------*/
+  const yesBtn = document.getElementById("yesBtn");
+  const result = document.getElementById("result");
+
+  yesBtn.addEventListener("click", () => {
+    // boink on YES
+    playBoink();
+
+    result.style.display = "block";
+    yesBtn.disabled = true;
+    noBtn.style.display = "none";
+    yesBtn.textContent = "YES 💖 (locked in)";
+
+    // Confetti from button center
+    const r = yesBtn.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    burstConfetti(cx, cy, 240);
+
+    // Heart burst
+    let bursts = 0;
+    const timer = setInterval(() => {
+      for (let i = 0; i < 10; i++) spawnHeart();
+      bursts++;
+      if (bursts > 8) clearInterval(timer);
+    }, 120);
+  });
+</script>
+</body>
+</html>
